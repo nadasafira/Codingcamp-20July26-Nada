@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 
 <head>
 
@@ -23,11 +23,20 @@
 
     <div class="container">
 
-        <h1>Expense & Budget Visualizer</h1>
+        <!-- Header row: title + theme toggle -->
 
-        <p>
-            Track your daily spending easily.
-        </p>
+        <div class="header-row">
+
+            <div>
+                <h1>Expense & Budget Visualizer</h1>
+                <p>Track your daily spending easily.</p>
+            </div>
+
+            <button id="themeToggle" class="theme-toggle" aria-label="Toggle dark mode">
+                🌙
+            </button>
+
+        </div>
 
 
         <!-- Total Balance -->
@@ -130,7 +139,17 @@
 
         <div class="transaction-card">
 
-            <h2>Transaction History</h2>
+            <div class="transaction-card-header">
+
+                <h2>Transaction History</h2>
+
+                <select id="sortOrder">
+                    <option value="newest">Newest</option>
+                    <option value="highest">Highest Amount</option>
+                    <option value="lowest">Lowest Amount</option>
+                </select>
+
+            </div>
 
             <div class="transaction-list-scroll">
 

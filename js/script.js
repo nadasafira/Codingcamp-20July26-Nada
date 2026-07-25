@@ -1,20 +1,21 @@
-const expenseForm = document.getElementById("expenseForm");
+// ── DOM refs ──────────────────────────────────────────────────────────────────
 
-const itemNameInput = document.getElementById("itemName");
-
-const amountInput = document.getElementById("amount");
-
-const categoryInput = document.getElementById("category");
-
+const expenseForm    = document.getElementById("expenseForm");
+const itemNameInput  = document.getElementById("itemName");
+const amountInput    = document.getElementById("amount");
+const categoryInput  = document.getElementById("category");
 const transactionList = document.getElementById("transactionList");
+const totalBalance   = document.getElementById("totalBalance");
+const chartCanvas    = document.getElementById("spendingChart");
+const chartEmpty     = document.getElementById("chartEmpty");
+const themeToggle    = document.getElementById("themeToggle");
+const sortOrder      = document.getElementById("sortOrder");
 
-const totalBalance = document.getElementById("totalBalance");
+// ── Storage keys ──────────────────────────────────────────────────────────────
 
-const chartCanvas = document.getElementById("spendingChart");
-
-const chartEmpty = document.getElementById("chartEmpty");
-
-const STORAGE_KEY = "expense_transactions";
+const STORAGE_KEY       = "expense_transactions";
+const THEME_STORAGE_KEY = "expense_theme";
+const OVER_LIMIT        = 100000;
 
 // ── localStorage helpers ──────────────────────────────────────────────────────
 
@@ -40,20 +41,38 @@ function loadTransactions() {
     }
 }
 
+// ── Theme ─────────────────────────────────────────────────────────────────────
+
+function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    themeToggle.textContent = theme === "dark" ? "☀️" : "🌙";
+}
+
+function loadTheme() {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY) || "light";
+    applyTheme(saved);
+}
+
+themeToggle.addEventListener("click", function() {
+    const current = document.documentElement.getAttribute("data-theme");
+    const next    = current === "dark" ? "light" : "dark";
+    applyTheme(next);
+    localStorage.setItem(THEME_STORAGE_KEY, next);
+});
+
 // ── Chart ─────────────────────────────────────────────────────────────────────
 
 const CATEGORIES = ["Food", "Transport", "Fun"];
 
 const CHART_COLORS = {
-    Food:      "#fbbf24",   // amber  — matches badge-food
-    Transport: "#60a5fa",   // blue   — matches badge-transport
-    Fun:       "#a78bfa",   // purple — matches badge-fun
+    Food:      "#fbbf24",
+    Transport: "#60a5fa",
+    Fun:       "#a78bfa",
 };
 
 let spendingChart = null;
 
 function initChart() {
-
     spendingChart = new Chart(chartCanvas, {
         type: "pie",
         data: {
@@ -80,19 +99,16 @@ function initChart() {
                 tooltip: {
                     callbacks: {
                         label: function(context) {
-                            const value = context.parsed;
-                            return " Rp " + value.toLocaleString("id-ID");
+                            return " Rp " + context.parsed.toLocaleString("id-ID");
                         }
                     }
                 }
             }
         }
     });
-
 }
 
 function updateChart() {
-
     const totals = CATEGORIES.map(function(cat) {
         return transactions
             .filter(function(t) { return t.category === cat; })
@@ -110,15 +126,34 @@ function updateChart() {
         chartCanvas.style.display = "none";
         chartEmpty.style.display  = "block";
     }
-
 }
+
+// ── Sort ──────────────────────────────────────────────────────────────────────
+
+function getSortedTransactions() {
+    const copy = transactions.slice();
+    const order = sortOrder.value;
+
+    if (order === "highest") {
+        copy.sort(function(a, b) { return b.amount - a.amount; });
+    } else if (order === "lowest") {
+        copy.sort(function(a, b) { return a.amount - b.amount; });
+    } else {
+        // "newest" — highest id (timestamp) first
+        copy.sort(function(a, b) { return b.id - a.id; });
+    }
+
+    return copy;
+}
+
+sortOrder.addEventListener("change", renderTransactions);
 
 // ── Initialise ────────────────────────────────────────────────────────────────
 
 let transactions = loadTransactions();
 
+loadTheme();
 initChart();
-
 renderTransactions();
 
 // ── Form submit ───────────────────────────────────────────────────────────────
@@ -128,16 +163,10 @@ expenseForm.addEventListener("submit", function(event) {
     event.preventDefault();
 
     const itemName = itemNameInput.value.trim();
-
-    const amount = Number(amountInput.value);
-
+    const amount   = Number(amountInput.value);
     const category = categoryInput.value;
 
-    if (
-        itemName === "" ||
-        amount <= 0 ||
-        category === ""
-    ) {
+    if (itemName === "" || amount <= 0 || category === "") {
         alert("Please fill in all fields correctly.");
         return;
     }
@@ -152,9 +181,7 @@ expenseForm.addEventListener("submit", function(event) {
     transactions.push(transaction);
 
     saveTransactions();
-
     renderTransactions();
-
     expenseForm.reset();
 
 });
@@ -172,15 +199,20 @@ function renderTransactions() {
         return;
     }
 
-    transactions.forEach(function(transaction) {
+    const sorted = getSortedTransactions();
 
-        const transactionElement = document.createElement("div");
+    sorted.forEach(function(transaction) {
 
-        transactionElement.classList.add("transaction-item");
+        const el = document.createElement("div");
+        el.classList.add("transaction-item");
+
+        if (transaction.amount > OVER_LIMIT) {
+            el.classList.add("over-limit");
+        }
 
         const badgeClass = "badge-" + transaction.category.toLowerCase();
 
-        transactionElement.innerHTML = `
+        el.innerHTML = `
 
             <div class="transaction-info">
 
@@ -209,12 +241,11 @@ function renderTransactions() {
 
         `;
 
-        transactionList.appendChild(transactionElement);
+        transactionList.appendChild(el);
 
     });
 
     updateTotalBalance();
-
     updateChart();
 
 }
@@ -224,13 +255,10 @@ function renderTransactions() {
 function deleteTransaction(id) {
 
     transactions = transactions.filter(function(transaction) {
-
         return transaction.id !== id;
-
     });
 
     saveTransactions();
-
     renderTransactions();
 
 }
@@ -240,12 +268,9 @@ function deleteTransaction(id) {
 function updateTotalBalance() {
 
     const total = transactions.reduce(function(sum, transaction) {
-
         return sum + transaction.amount;
-
     }, 0);
 
-    totalBalance.textContent =
-        "Rp " + total.toLocaleString("id-ID");
+    totalBalance.textContent = "Rp " + total.toLocaleString("id-ID");
 
 }

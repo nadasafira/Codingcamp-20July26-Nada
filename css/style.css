@@ -1,3 +1,41 @@
+/* ── CSS Variables (light theme default) ── */
+
+:root {
+    --bg-page:        #f5f7fb;
+    --bg-card:        #ffffff;
+    --bg-item:        #f9fafb;
+    --border-item:    #ebebeb;
+    --text-primary:   #222222;
+    --text-secondary: #666666;
+    --text-muted:     #9ca3af;
+    --text-heading:   #1a1a1a;
+    --input-border:   #dddddd;
+    --input-bg:       #ffffff;
+    --btn-primary-bg: #333333;
+    --btn-primary-fg: #ffffff;
+    --scrollbar-track:#f1f1f1;
+    --scrollbar-thumb:#cccccc;
+}
+
+[data-theme="dark"] {
+    --bg-page:        #111827;
+    --bg-card:        #1f2937;
+    --bg-item:        #374151;
+    --border-item:    #4b5563;
+    --text-primary:   #f9fafb;
+    --text-secondary: #9ca3af;
+    --text-muted:     #6b7280;
+    --text-heading:   #f3f4f6;
+    --input-border:   #4b5563;
+    --input-bg:       #374151;
+    --btn-primary-bg: #4b5563;
+    --btn-primary-fg: #f9fafb;
+    --scrollbar-track:#374151;
+    --scrollbar-thumb:#4b5563;
+}
+
+/* ── Reset ── */
+
 * {
     margin: 0;
     padding: 0;
@@ -6,9 +44,12 @@
 
 body {
     font-family: Arial, sans-serif;
-    background-color: #f5f7fb;
-    color: #222;
+    background-color: var(--bg-page);
+    color: var(--text-primary);
+    transition: background-color 0.2s, color 0.2s;
 }
+
+/* ── Layout ── */
 
 .container {
     width: 90%;
@@ -16,22 +57,61 @@ body {
     margin: 40px auto;
 }
 
-h1 {
-    text-align: center;
-    margin-bottom: 10px;
-}
+/* ── Header row ── */
 
-.container > p {
-    text-align: center;
-    color: #666;
+.header-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
     margin-bottom: 30px;
 }
 
-.balance-card {
-    background-color: white;
-    padding: 25px;
+.header-row h1 {
+    text-align: left;
+    margin-bottom: 6px;
+}
+
+.header-row p {
+    color: var(--text-secondary);
+    margin: 0;
+}
+
+/* Theme toggle button */
+.theme-toggle {
+    width: auto;
+    margin: 0;
+    padding: 8px 14px;
+    font-size: 18px;
+    background-color: var(--bg-card);
+    color: var(--text-primary);
+    border: 1px solid var(--input-border);
+    border-radius: 10px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background-color 0.2s, border-color 0.2s;
+}
+
+.theme-toggle:hover {
+    opacity: 0.8;
+}
+
+/* ── Cards (shared) ── */
+
+.balance-card,
+.form-card,
+.chart-card,
+.transaction-card {
+    background-color: var(--bg-card);
     border-radius: 15px;
+    padding: 25px;
     margin-bottom: 20px;
+    transition: background-color 0.2s;
+}
+
+/* ── Balance card ── */
+
+.balance-card {
     text-align: center;
 }
 
@@ -45,11 +125,7 @@ h1 {
     font-weight: bold;
 }
 
-.form-card {
-    background-color: white;
-    padding: 25px;
-    border-radius: 15px;
-}
+/* ── Form card ── */
 
 .form-card h2 {
     margin-bottom: 20px;
@@ -60,15 +136,19 @@ label {
     margin-top: 15px;
     margin-bottom: 5px;
     font-weight: bold;
+    color: var(--text-primary);
 }
 
 input,
 select {
     width: 100%;
     padding: 12px;
-    border: 1px solid #ddd;
+    border: 1px solid var(--input-border);
     border-radius: 8px;
     font-size: 16px;
+    background-color: var(--input-bg);
+    color: var(--text-primary);
+    transition: background-color 0.2s, border-color 0.2s, color 0.2s;
 }
 
 button {
@@ -77,27 +157,49 @@ button {
     padding: 12px;
     border: none;
     border-radius: 8px;
-    background-color: #333;
-    color: white;
+    background-color: var(--btn-primary-bg);
+    color: var(--btn-primary-fg);
     font-size: 16px;
     cursor: pointer;
+    transition: background-color 0.2s;
 }
 
 button:hover {
     opacity: 0.8;
 }
 
-/* ── Transaction History ── */
+/* ── Chart card ── */
 
-.transaction-card {
-    background-color: white;
-    padding: 25px;
-    border-radius: 15px;
-    margin-top: 20px;
+.chart-card h2 {
+    margin-bottom: 16px;
 }
 
-.transaction-card h2 {
+.chart-wrapper {
+    position: relative;
+    width: 260px;
+    margin: 0 auto;
+}
+
+/* ── Transaction History ── */
+
+.transaction-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
     margin-bottom: 16px;
+}
+
+.transaction-card-header h2 {
+    margin: 0;
+}
+
+/* Sort dropdown — override the full-width default */
+#sortOrder {
+    width: auto;
+    padding: 7px 10px;
+    font-size: 13px;
+    border-radius: 8px;
 }
 
 .transaction-list-scroll {
@@ -111,11 +213,11 @@ button:hover {
     width: 6px;
 }
 .transaction-list-scroll::-webkit-scrollbar-track {
-    background: #f1f1f1;
+    background: var(--scrollbar-track);
     border-radius: 10px;
 }
 .transaction-list-scroll::-webkit-scrollbar-thumb {
-    background: #ccc;
+    background: var(--scrollbar-thumb);
     border-radius: 10px;
 }
 .transaction-list-scroll::-webkit-scrollbar-thumb:hover {
@@ -127,12 +229,12 @@ button:hover {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background-color: #f9fafb;
-    border: 1px solid #ebebeb;
+    background-color: var(--bg-item);
+    border: 1px solid var(--border-item);
     border-radius: 12px;
     padding: 14px 16px;
     margin-bottom: 10px;
-    transition: box-shadow 0.2s;
+    transition: box-shadow 0.2s, background-color 0.2s, border-color 0.2s;
 }
 
 .transaction-item:last-child {
@@ -140,7 +242,19 @@ button:hover {
 }
 
 .transaction-item:hover {
-    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.07);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+/* ── Over-limit highlight (amount > Rp 100,000) ── */
+
+.transaction-item.over-limit {
+    background-color: #fff7ed;
+    border-color: #fed7aa;
+}
+
+[data-theme="dark"] .transaction-item.over-limit {
+    background-color: #431407;
+    border-color: #9a3412;
 }
 
 .transaction-info {
@@ -152,7 +266,7 @@ button:hover {
 .transaction-info h3 {
     font-size: 15px;
     font-weight: 600;
-    color: #1a1a1a;
+    color: var(--text-heading);
     margin: 0;
 }
 
@@ -199,7 +313,7 @@ button:hover {
 .transaction-amount {
     font-size: 15px;
     font-weight: 700;
-    color: #111;
+    color: var(--text-heading);
     white-space: nowrap;
 }
 
@@ -225,26 +339,7 @@ button:hover {
 /* Empty state */
 .empty-state {
     text-align: center;
-    color: #9ca3af;
+    color: var(--text-muted);
     font-size: 14px;
     padding: 24px 0;
-}
-
-/* ── Spending Chart ── */
-
-.chart-card {
-    background-color: white;
-    padding: 25px;
-    border-radius: 15px;
-    margin-top: 20px;
-}
-
-.chart-card h2 {
-    margin-bottom: 16px;
-}
-
-.chart-wrapper {
-    position: relative;
-    width: 260px;
-    margin: 0 auto;
 }
