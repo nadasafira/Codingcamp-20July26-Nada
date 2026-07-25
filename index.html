@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Expense & Budget Visualizer</title>
+
+    <link
+        rel="stylesheet"
+        href="css/style.css"
+    >
+
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>Expense & Budget Visualizer</h1>
+
+        <p>
+            Track your daily spending easily.
+        </p>
+
+
+        <!-- Total Balance -->
+
+        <div class="balance-card">
+
+            <h2>Total Balance</h2>
+
+            <p id="totalBalance">
+                Rp 0
+            </p>
+
+        </div>
+
+
+        <!-- Add Expense Form -->
+
+        <div class="form-card">
+
+            <h2>Add Expense</h2>
+
+            <form id="expenseForm">
+
+                <label for="itemName">
+                    Item Name
+                </label>
+
+                <input
+                    type="text"
+                    id="itemName"
+                    placeholder="Example: Lunch"
+                >
+
+
+                <label for="amount">
+                    Amount
+                </label>
+
+                <input
+                    type="number"
+                    id="amount"
+                    placeholder="Example: 25000"
+                >
+
+
+                <label for="category">
+                    Category
+                </label>
+
+                <select id="category">
+
+                    <option value="">
+                        Select Category
+                    </option>
+
+                    <option value="Food">
+                        Food
+                    </option>
+
+                    <option value="Transport">
+                        Transport
+                    </option>
+
+                    <option value="Fun">
+                        Fun
+                    </option>
+
+                </select>
+
+
+                <button type="submit">
+                    Add Expense
+                </button>
+
+            </form>
+
+        </div>
+
+
+        <!-- Spending Chart -->
+
+        <div class="chart-card">
+
+            <h2>Spending by Category</h2>
+
+            <div class="chart-wrapper">
+
+                <canvas id="spendingChart"></canvas>
+
+            </div>
+
+            <p id="chartEmpty" class="empty-state">
+                Add transactions to see the chart.
+            </p>
+
+        </div>
+
+
+        <!-- Transaction History -->
+
+        <div class="transaction-card">
+
+            <h2>Transaction History</h2>
+
+            <div class="transaction-list-scroll">
+
+                <div id="transactionList">
+
+                    <p class="empty-state">
+                        No transactions yet.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+    <script src="js/script.js"></script>
+
+</body>
+
+</html>
